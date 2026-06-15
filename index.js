@@ -1,91 +1,130 @@
-const express = require('express');
-const cors = require('cors'); // Requerido para conectar la interfaz sin bloqueos
-const pool = require('./db');
 require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const { Pool } = require('pg');
 
 const app = express();
-
-// Middlewares
-app.use(cors()); 
+app.use(cors());
 app.use(express.json());
 
-// ---> ESTAS LÍNEAS HACEN QUE EXPRESS LEA TU NUEVA ESTRUCTURA:
+// Servir archivos estáticos para que cargue tu index.html unificado
 app.use(express.static(__dirname)); 
-app.use('/wwwroot', express.static(__dirname + '/wwwroot'));
 
-// Ruta para cargar tu index.html automáticamente al entrar a http://localhost:3000
-app.get('/', (req, res) => {
-  res.sendFile(__dirname + '/index.html');
+// ==========================================
+// CONEXIONES A LAS BASES DE DATOS
+// ==========================================
+
+// 1. Conexión para la Práctica 1 (Productos - base de datos original)
+// Si usabas la misma base de datos pero otra tabla, puedes apuntar ambas al mismo pool.
+const poolProductos = new Pool({
+    user: process.env.DB_USER || 'postgres',
+    host: process.env.DB_HOST || 'localhost',
+    database: 'mi_api_productos_db', // <-- Ajusta al nombre de tu primera base de datos
+    password: process.env.DB_PASSWORD,
+    port: process.env.DB_PORT || 5432,
 });
 
-// 1. GET - Obtener todos los productos
+// 2. Conexión para la Práctica 2 (Personas - la nueva base de datos)
+const poolPersonas = new Pool({
+    user: process.env.DB_USER || 'postgres',
+    host: process.env.DB_HOST || 'localhost',
+    database: 'mi_api_2_db', // <-- Tu nueva base de datos para personas
+    password: process.env.DB_PASSWORD,
+    port: process.env.DB_PORT || 5432,
+});
+
+
+// ==========================================
+// RUTAS DE LA API 1: PRODUCTOS
+// ==========================================
+
+// Obtener productos
 app.get('/productos', async (req, res) => {
-  try {
-    const resultado = await pool.query('SELECT * FROM productos ORDER BY id ASC');
-    res.json(resultado.rows);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+    try {
+        // Ajusta "products" por el nombre real de tu tabla de la práctica 1
+        const resultado = await poolProductos.query('SELECT * FROM products ORDER BY id DESC'); 
+        res.json(resultado.rows);
+    } catch (err) {
+        console.error('Error en Productos GET:', err.message);
+        res.status(500).send('Error en el servidor (Productos)');
+    }
 });
 
-// 2. POST - Crear un producto
+// Guardar producto
 app.post('/productos', async (req, res) => {
-  try {
-    const { nombre, precio } = req.body;
-    const nuevoProducto = await pool.query(
-      'INSERT INTO productos (nombre, precio) VALUES ($1, $2) RETURNING *',
-      [nombre, precio]
-    );
-    res.status(201).json(nuevoProducto.rows[0]);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// 3. PUT - Actualizar producto completo
-app.put('/productos/:id', async (req, res) => {
-  const { id } = req.params;
-  const { nombre, precio } = req.body;
-  try {
-    const resultado = await pool.query(
-      'UPDATE productos SET nombre = $1, precio = $2 WHERE id = $3 RETURNING *',
-      [nombre, precio, id]
-    );
-    if (resultado.rows.length === 0) {
-      return res.status(404).json({ error: 'Producto no encontrado' });
+    try {
+        const { nombre, precio } = req.body;
+        const nuevoProducto = await poolProductos.query(
+            'INSERT INTO products (nombre, precio) VALUES ($1, $2) RETURNING *',
+            [nombre, precio]
+        );
+        res.json(nuevoProducto.rows[0]);
+    } catch (err) {
+        console.error('Error en Productos POST:', err.message);
+        res.status(500).send('Error en el servidor (Productos)');
     }
-    res.json({ mensaje: 'Actualizado con éxito', producto: resultado.rows[0] });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
 });
 
-// 4. DELETE - Eliminar un producto
+// Eliminar producto
 app.delete('/productos/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const resultado = await pool.query('DELETE FROM productos WHERE id = $1 RETURNING *', [id]);
-    if (resultado.rows.length === 0) {
-      return res.status(404).json({ error: 'Producto no encontrado' });
+    try {
+        const { id } = req.params;
+        await poolProductos.query('DELETE FROM products WHERE id = $1', [id]);
+        res.json({ mensaje: 'Producto eliminado correctamente' });
+    } catch (err) {
+        console.error('Error en Productos DELETE:', err.message);
+        res.status(500).send('Error en el servidor (Productos)');
     }
-    res.json({ mensaje: 'Producto eliminado correctamente' });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
 });
 
-// Iniciar el servidor
+
+// ==========================================
+// RUTAS DE LA API 2: PERSONAS
+// ==========================================
+
+// Obtener personas
+app.get('/personas', async (req, res) => {
+    try {
+        const resultado = await poolPersonas.query('SELECT * FROM persons ORDER BY id DESC');
+        res.json(resultado.rows);
+    } catch (err) {
+        console.error('Error en Personas GET:', err.message);
+        res.status(500).send('Error en el servidor (Personas)');
+    }
+});
+
+// Guardar persona
+app.post('/personas', async (req, res) => {
+    try {
+        const { nombre, apellido_paterno, apellido_materno } = req.body;
+        const nuevaPersona = await poolPersonas.query(
+            'INSERT INTO persons (nombre, apellido_paterno, apellido_materno) VALUES ($1, $2, $3) RETURNING *',
+            [nombre, apellido_paterno, apellido_materno]
+        );
+        res.json(nuevaPersona.rows[0]);
+    } catch (err) {
+        console.error('Error en Personas POST:', err.message);
+        res.status(500).send('Error en el servidor (Personas)');
+    }
+});
+
+// Eliminar persona
+app.delete('/personas/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        await poolPersonas.query('DELETE FROM persons WHERE id = $1', [id]);
+        res.json({ mensaje: 'Persona eliminada correctamente' });
+    } catch (err) {
+        console.error('Error en Personas DELETE:', err.message);
+        res.status(500).send('Error en el servidor (Personas)');
+    }
+});
+
+
+// ==========================================
+// ARRANQUE DEL SERVIDOR
+// ==========================================
 const PORT = process.env.PORT || 3000;
-
-const server = app.listen(PORT, () => {
-  console.log(`Servidor escuchando en http://localhost:${PORT}`);
-});
-
-// Esto nos dirá si el puerto está ocupado o qué lo apaga
-server.on('error', (err) => {
-  if (err.code === 'EADDRINUSE') {
-    console.error(`❌ El puerto ${PORT} ya está ocupado por otra aplicación. Intenta cerrarla o cambia el puerto en tu .env`);
-  } else {
-    console.error('❌ Ocurrió un error al iniciar el servidor:', err);
-  }
+app.listen(PORT, () => {
+    console.log(`Servidor híbrido corriendo en http://localhost:${PORT}`);
 });

@@ -1,56 +1,208 @@
 <!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="utf-8">
-    <meta content="width=device-width, initial-scale=1" name="viewport">
-    <title>Ajax</title>
-    <link href="./wwwroot/css/style.css" rel="stylesheet">
-    <link href="./wwwroot/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="./wwwroot/css/bootstrap-icons.min.css">
-    <script src="./wwwroot/js/bootstrap.bundle.min.js"></script>
-    <script src="./wwwroot/js/jquery-4.0.0.min.js"></script>
-    <script src="./wwwroot/js/script.js"></script>
-    
-    
-  </head>
-  <body>
-    <main id="content" class="container pt-5">
-      <div id="productos" class='row'>
-      </div>
-        <div class="row">
-          <div class="col-12 col-lg-4">
-            
-            <div class="d-flex justify-content-between pt-3">
-              <button class="btn btn-outline-success" onclick="limpiar();">
-                <i class="bi bi-arrow-counterclockwise fw-bold fs-5 pe-2"></i>
-                Limpiar
-              </button>
-              <button class="btn btn-outline-primary" onclick="getProducts();">
-                <i class="bi bi-cart4 fw-bold fs-5 pe-2"></i>
-                Obtener productos
-              </button>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú de APIs - Panel de Control</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card-custom {
+            border: 1px solid #b6d4fe;
+            border-radius: 8px;
+            padding: 15px;
+            min-width: 250px;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .nav-tabs .nav-link.active {
+            background-color: #fff;
+            border-color: #dee2e6 #dee2e6 #fff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-light p-4">
 
+    <div class="container bg-white p-4 rounded shadow-sm">
+        <h2 class="mb-4 text-secondary">Control de Prácticas (APIs)</h2>
+
+        <ul class="nav nav-tabs mb-4" id="menuApis" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="productos-tab" data-bs-toggle="tab" data-bs-target="#productos-pane" type="button" role="tab">
+                    📦 API de Productos (Práctica 1)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="personas-tab" data-bs-toggle="tab" data-bs-target="#personas-pane" type="button" role="tab">
+                    👥 API de Personas (Práctica 2)
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="contenidoMenu">
+            
+            <div class="tab-pane fade show active" id="productos-pane" role="tabpanel" tabindex="0">
+                <div id="lista-productos" class="d-flex flex-wrap gap-3 mb-4"></div>
+
+                <div class="mb-4 d-flex gap-2">
+                    <button id="prod-btn-limpiar" class="btn btn-outline-success">🔄 Limpiar</button>
+                    <button id="prod-btn-obtener" class="btn btn-outline-primary">🛒 Obtener productos</button>
+                </div>
+
+                <div class="row g-3 align-items-center">
+                    <div class="col-sm-4">
+                        <input type="text" id="prod-nombre" class="form-control" placeholder="Nombre del producto">
+                    </div>
+                    <div class="col-sm-4">
+                        <input type="number" id="prod-precio" class="form-control" placeholder="Precio">
+                    </div>
+                    <div class="col-sm-4">
+                        <button id="prod-btn-guardar" class="btn btn-outline-primary">🛒 Guardar producto</button>
+                    </div>
+                </div>
             </div>
 
-          </div>
+            <div class="tab-pane fade" id="personas-pane" role="tabpanel" tabindex="0">
+                <div id="lista-personas" class="d-flex flex-wrap gap-3 mb-4"></div>
+
+                <div class="mb-4 d-flex gap-2">
+                    <button id="per-btn-limpiar" class="btn btn-outline-success">🔄 Limpiar</button>
+                    <button id="per-btn-obtener" class="btn btn-outline-primary">🛒 Obtener personas</button>
+                </div>
+
+                <div class="row g-3 align-items-center">
+                    <div class="col-sm-3">
+                        <input type="text" id="per-nombre" class="form-control" placeholder="Nombre">
+                    </div>
+                    <div class="col-sm-3">
+                        <input type="text" id="per-paterno" class="form-control" placeholder="Apellido paterno">
+                    </div>
+                    <div class="col-sm-3">
+                        <input type="text" id="per-materno" class="form-control" placeholder="Apellido materno">
+                    </div>
+                    <div class="col-sm-3">
+                        <button id="per-btn-guardar" class="btn btn-outline-primary">🛒 Guardar persona</button>
+                    </div>
+                </div>
+            </div>
 
         </div>
-	<div class="row g-3 mt-5">
-	  <div class="col-sm-4">
-	    <input class="form-control" type="text" id="nombreProducto" placeholder="Nombre del producto">
-	  </div>
-	  <div class="col-sm-4">
-	    <input class="form-control" type="text" id="precioProducto" placeholder="Precio">
-	  </div>
-	  <div class="col-sm-4">
-	  <button class="btn btn-sm btn-outline-primary" onclick="agregarProducto();">
-            <i class="bi bi-cart4 fw-bold fs-5 pe-2"></i>
-            Guardar producto
-          </button>
-	  </div>
+    </div>
 
-	 </div>
-	
-      </main>
-  </body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Supongamos que tu backend corre en el puerto 3000 y tiene ambas rutas
+        const URL_PRODUCTOS = 'http://localhost:3000/productos'; 
+        const URL_PERSONAS = 'http://localhost:3000/personas';
+
+        // ==========================================
+        // LÓGICA DE LA API 1: PRODUCTOS
+        // ==========================================
+        const listaProductos = document.getElementById('lista-productos');
+
+        async function obtenerProductos() {
+            try {
+                const res = await fetch(URL_PRODUCTOS);
+                const productos = await res.json();
+                listaProductos.innerHTML = '';
+                productos.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = 'card-custom';
+                    card.innerHTML = `
+                        <h5>${p.nombre}</h5>
+                        <p class="mb-2">Precio: ${p.precio}</p>
+                        <div class="text-end"><button class="btn btn-outline-danger btn-sm" onclick="eliminarProducto(${p.id})">Eliminar</button></div>
+                    `;
+                    listaProductos.appendChild(card);
+                });
+            } catch (err) { console.error('Error Productos:', err); }
+        }
+
+        async function guardarProducto() {
+            const nombre = document.getElementById('prod-nombre').value;
+            const precio = document.getElementById('prod-precio').value;
+            if(!nombre || !precio) return alert('Llena los campos de productos');
+
+            try {
+                await fetch(URL_PRODUCTOS, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ nombre, precio })
+                });
+                document.getElementById('prod-nombre').value = '';
+                document.getElementById('prod-precio').value = '';
+                obtenerProductos();
+            } catch (err) { console.error(err); }
+        }
+
+        async function eliminarProducto(id) {
+            try {
+                await fetch(`${URL_PRODUCTOS}/${id}`, { method: 'DELETE' });
+                obtenerProductos();
+            } catch (err) { console.error(err); }
+        }
+
+        document.getElementById('prod-btn-obtener').addEventListener('click', obtenerProductos);
+        document.getElementById('prod-btn-guardar').addEventListener('click', guardarProducto);
+        document.getElementById('prod-btn-limpiar').addEventListener('click', () => listaProductos.innerHTML = '');
+
+
+        // ==========================================
+        // LÓGICA DE LA API 2: PERSONAS
+        // ==========================================
+        const listaPersonas = document.getElementById('lista-personas');
+
+        async function obtenerPersonas() {
+            try {
+                const res = await fetch(URL_PERSONAS);
+                const personas = await res.json();
+                listaPersonas.innerHTML = '';
+                personas.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = 'card-custom';
+                    card.innerHTML = `
+                        <div>
+                            Nombre: ${p.nombre}<br>
+                            Apellido paterno: ${p.apellido_paterno}<br>
+                            Apellido materno: ${p.apellido_materno}
+                        </div>
+                        <div class="text-end mt-2"><button class="btn btn-outline-danger btn-sm" onclick="eliminarPersona(${p.id})">Eliminar</button></div>
+                    `;
+                    listaPersonas.appendChild(card);
+                });
+            } catch (err) { console.error('Error Personas:', err); }
+        }
+
+        async function guardarPersona() {
+            const nombre = document.getElementById('per-nombre').value;
+            const apellido_paterno = document.getElementById('per-paterno').value;
+            const apellido_materno = document.getElementById('per-materno').value;
+            if(!nombre || !apellido_paterno || !apellido_materno) return alert('Llena todos los campos de personas');
+
+            try {
+                await fetch(URL_PERSONAS, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ nombre, apellido_paterno, apellido_materno })
+                });
+                document.getElementById('per-nombre').value = '';
+                document.getElementById('per-paterno').value = '';
+                document.getElementById('per-materno').value = '';
+                obtenerPersonas();
+            } catch (err) { console.error(err); }
+        }
+
+        async function eliminarPersona(id) {
+            try {
+                await fetch(`${URL_PERSONAS}/${id}`, { method: 'DELETE' });
+                obtenerPersonas();
+            } catch (err) { console.error(err); }
+        }
+
+        document.getElementById('per-btn-obtener').addEventListener('click', obtenerPersonas);
+        document.getElementById('per-btn-guardar').addEventListener('click', guardarPersona);
+        document.getElementById('per-btn-limpiar').addEventListener('click', () => listaPersonas.innerHTML = '');
+    </script>
+</body>
 </html>
